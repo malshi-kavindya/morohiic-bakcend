@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@theme {
+  --color-bg: #050608;
+  --color-surface: #0A0D12;
+  --color-surface-2: #0F131A;
+  --color-border: #1D2630;
+  --color-text-primary: #F5F7FA;
+  --color-text-secondary: #8B95A5;
+  --color-accent: #00D4FF;
+  --color-accent-2: #7C5CFF;
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
+  --color-error: #EF4444;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: #050608;
+  color: #F5F7FA;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #1D2630;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2a3645;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(29, 38, 48, 0.4) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(29, 38, 48, 0.4) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .glow-accent {
+    box-shadow: 0 0 24px -4px rgba(0, 212, 255, 0.35);
+  }
+  .glow-success {
+    box-shadow: 0 0 24px -4px rgba(34, 197, 94, 0.35);
+  }
+  .glow-error {
+    box-shadow: 0 0 24px -4px rgba(239, 68, 68, 0.35);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(0, 212, 255, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 212, 255, 0);
+  }
+}
+.animate-pulse-ring {
+  animation: pulse-ring 2s infinite;
+}
+
+@keyframes flow-down {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(2000%);
+    opacity: 0;
+  }
+}
+.animate-flow-down {
+  animation: flow-down 2.4s linear infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(29, 38, 48, 0.4) 25%,
+    rgba(29, 38, 48, 0.7) 50%,
+    rgba(29, 38, 48, 0.4) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite;
+}
