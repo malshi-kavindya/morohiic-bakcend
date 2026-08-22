@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import {
   Database,
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Modal } from '@/components/ui/Modal';
+import { Drawer } from '@/components/ui/Drawer';
 import { useToast } from '@/context/ToastContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { mockSources } from '@/data/mockData';
@@ -52,6 +53,7 @@ export default function DataSources() {
   const { toast } = useToast();
   const { addNotification } = useNotifications();
   const [sources, setSources] = useState<DataSource[]>(mockSources);
+  const [viewSource, setViewSource] = useState<DataSource | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [step, setStep] = useState(1);
   const [selectedType, setSelectedType] = useState<SourceType | null>(null);
@@ -166,7 +168,10 @@ export default function DataSources() {
                   </div>
                 </div>
 
-                <button className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg border border-border py-2 text-xs font-medium text-text-secondary transition hover:border-accent/30 hover:text-accent">
+                <button
+                  onClick={() => setViewSource(source)}
+                  className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg border border-border py-2 text-xs font-medium text-text-secondary transition hover:border-accent/30 hover:text-accent"
+                >
                   View
                   <ArrowRight className="h-3 w-3" />
                 </button>
@@ -329,6 +334,69 @@ export default function DataSources() {
           </div>
         )}
       </Modal>
+
+      <Drawer open={!!viewSource} onClose={() => setViewSource(null)} title="Source Details">
+        {viewSource && <SourceDetails source={viewSource} />}
+      </Drawer>
+    </div>
+  );
+}
+
+function SourceDetails({ source }: { source: DataSource }) {
+  const Icon = sourceTypeIcons[source.type] ?? Database;
+  const config = statusConfig[source.status];
+  const activity = [
+    { label: 'Data synced successfully', time: source.lastSync },
+    { label: 'Schema validation passed', time: '1 hour ago' },
+    { label: 'Connection established', time: 'today' },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-bg">
+          <Icon className="h-6 w-6 text-accent" />
+        </div>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold text-text-primary">{source.name}</p>
+          <span className={`mt-1 inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium ${config.border} ${config.bg} ${config.color}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${config.dot} ${source.status === 'syncing' ? 'animate-pulse' : ''}`} />
+            {config.label}
+          </span>
+        </div>
+      </div>
+
+      <div className="space-y-3 rounded-xl border border-border bg-bg/50 p-4">
+        <DetailRow label="Type" value={<span className="capitalize">{source.type}</span>} />
+        <DetailRow label="Connected Tables / Feeds" value={source.sources} />
+        <DetailRow label="Last Sync" value={source.lastSync} />
+        <DetailRow label="Records Processed" value={formatRecords(source.records)} />
+        <DetailRow label="Source ID" value={source.id} />
+      </div>
+
+      <div className="rounded-xl border border-border bg-bg/50 p-4">
+        <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary/70">Recent Activity</p>
+        <div className="mt-3 space-y-3">
+          {activity.map((item) => (
+            <div key={item.label} className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" />
+                <span className="text-xs text-text-primary">{item.label}</span>
+              </div>
+              <span className="shrink-0 text-[10px] text-text-secondary">{item.time}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DetailRow({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-4 text-xs">
+      <span className="shrink-0 text-text-secondary">{label}</span>
+      <span className="truncate text-right font-medium text-text-primary">{value}</span>
     </div>
   );
 }

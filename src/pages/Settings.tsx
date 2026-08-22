@@ -37,8 +37,7 @@ export default function Settings() {
     company: user?.company ?? '',
   });
   const [prefs, setPrefs] = useState({
-    theme: 'dark',
-    timezone: 'UTC-8 (Pacific)',
+  
     emailNotifs: true,
     pushNotifs: true,
     pipelineAlerts: true,
@@ -131,30 +130,7 @@ export default function Settings() {
                 <p className="mt-0.5 text-xs text-text-secondary">Customize your dashboard experience</p>
               </div>
 
-              <div className="space-y-4">
-                <div>
-                  <label className="mb-1.5 flex items-center gap-2 text-xs font-medium text-text-secondary">
-                    <Moon className="h-3.5 w-3.5" /> Theme
-                  </label>
-                  <select value={prefs.theme} onChange={(e) => setPrefs({ ...prefs, theme: e.target.value })} className="w-full rounded-lg border border-border bg-bg/50 px-3 py-2.5 text-sm text-text-primary outline-none focus:border-accent/40">
-                    <option value="dark">Dark (Default)</option>
-                    <option value="light">Light</option>
-                    <option value="system">System</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1.5 flex items-center gap-2 text-xs font-medium text-text-secondary">
-                    <Globe className="h-3.5 w-3.5" /> Timezone
-                  </label>
-                  <select value={prefs.timezone} onChange={(e) => setPrefs({ ...prefs, timezone: e.target.value })} className="w-full rounded-lg border border-border bg-bg/50 px-3 py-2.5 text-sm text-text-primary outline-none focus:border-accent/40">
-                    <option>UTC-8 (Pacific)</option>
-                    <option>UTC-5 (Eastern)</option>
-                    <option>UTC+0 (London)</option>
-                    <option>UTC+1 (Central Europe)</option>
-                    <option>UTC+8 (Singapore)</option>
-                  </select>
-                </div>
-              </div>
+            
 
               <div className="space-y-3 border-t border-border pt-4">
                 <p className="flex items-center gap-2 text-sm font-medium text-text-primary">

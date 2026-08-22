@@ -63,8 +63,8 @@ export function Topbar({ onMobileMenu }: TopbarProps) {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/login');
   };
 
@@ -196,12 +196,7 @@ export function Topbar({ onMobileMenu }: TopbarProps) {
                   >
                     <User className="h-4 w-4" /> Profile
                   </button>
-                  <button
-                    onClick={() => { setShowProfile(false); navigate('/settings'); }}
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-text-secondary transition hover:bg-bg hover:text-text-primary"
-                  >
-                    <Settings className="h-4 w-4" /> Settings
-                  </button>
+                  
                   <button
                     onClick={() => { setShowProfile(false); navigate('/notifications'); }}
                     className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-text-secondary transition hover:bg-bg hover:text-text-primary"

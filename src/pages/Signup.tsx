@@ -1,12 +1,14 @@
-import { useState, type FormEvent } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { User, Mail, Building2, Lock, ArrowRight, Loader2 } from 'lucide-react';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth, getAuthErrorMessage } from '@/context/AuthContext';
 import { AuthBrandPanel } from '@/components/auth/AuthBrandPanel';
+import { GoogleButton } from '@/components/auth/GoogleButton';
+import logo from '@/assets/Morphiic Logo.png';
 
 export default function Signup() {
-  const { signup } = useAuth();
+  const { signup, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -16,6 +18,10 @@ export default function Signup() {
   const [agree, setAgree] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (isAuthenticated) navigate('/dashboard', { replace: true });
+  }, [isAuthenticated, navigate]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -40,8 +46,9 @@ export default function Signup() {
     try {
       await signup(name, email, company, password);
       navigate('/dashboard');
-    } catch {
-      setError('Signup failed. Please try again.');
+    } catch (err) {
+      const code = typeof err === 'object' && err && 'code' in err ? String(err.code) : '';
+      setError(getAuthErrorMessage(code));
     } finally {
       setLoading(false);
     }
@@ -60,8 +67,8 @@ export default function Signup() {
         >
           <div className="mb-8 lg:hidden">
             <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface">
-                <div className="h-4 w-4 rounded-sm bg-gradient-to-br from-accent to-accent-2" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface p-1">
+                <img src={logo} alt="Morphiic logo" className="h-full w-full object-contain" />
               </div>
               <span className="text-lg font-semibold tracking-tight">MORPHIIC</span>
             </div>
@@ -144,6 +151,14 @@ export default function Signup() {
                 </>
               )}
             </button>
+
+            <div className="flex items-center gap-3">
+              <div className="h-px flex-1 bg-border" />
+              <span className="text-[10px] uppercase tracking-wider text-text-secondary">or</span>
+              <div className="h-px flex-1 bg-border" />
+            </div>
+
+            <GoogleButton onError={setError} />
           </form>
 
           <p className="mt-6 text-center text-xs text-text-secondary">

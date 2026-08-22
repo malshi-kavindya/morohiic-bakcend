@@ -2,20 +2,30 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Mail, ArrowRight, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
+import { useAuth, getAuthErrorMessage } from '@/context/AuthContext';
 import { AuthBrandPanel } from '@/components/auth/AuthBrandPanel';
 
 export default function ForgotPassword() {
+  const { resetPassword } = useAuth();
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setError('');
     if (!email) return;
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 800));
-    setLoading(false);
-    setSent(true);
+    try {
+      await resetPassword(email);
+      setSent(true);
+    } catch (err) {
+      const code = typeof err === 'object' && err && 'code' in err ? String(err.code) : '';
+      setError(getAuthErrorMessage(code));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -46,8 +56,7 @@ export default function ForgotPassword() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-              <div>
-                <label className="mb-1.5 block text-xs font-medium text-text-secondary">
+              <div>                <label className="mb-1.5 block text-xs font-medium text-text-secondary">
                   Email
                 </label>
                 <div className="relative">
@@ -61,6 +70,12 @@ export default function ForgotPassword() {
                   />
                 </div>
               </div>
+
+              {error && (
+                <div className="rounded-lg border border-error/30 bg-error/10 px-4 py-2.5 text-xs text-error">
+                  {error}
+                </div>
+              )}
 
               <button
                 type="submit"

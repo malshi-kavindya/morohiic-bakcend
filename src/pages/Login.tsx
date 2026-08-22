@@ -1,18 +1,24 @@
-import { useState, type FormEvent } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';
-import { useAuth } from '@/context/AuthContext';
+import { useAuth, getAuthErrorMessage } from '@/context/AuthContext';
 import { AuthBrandPanel } from '@/components/auth/AuthBrandPanel';
+import { GoogleButton } from '@/components/auth/GoogleButton';
+import logo from '@/assets/Morphiic Logo.png';
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('alex.morgan@acmecorp.com');
-  const [password, setPassword] = useState('demo1234');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (isAuthenticated) navigate('/dashboard', { replace: true });
+  }, [isAuthenticated, navigate]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -25,8 +31,9 @@ export default function Login() {
     try {
       await login(email, password);
       navigate('/dashboard');
-    } catch {
-      setError('Login failed. Please try again.');
+    } catch (err) {
+      const code = typeof err === 'object' && err && 'code' in err ? String(err.code) : '';
+      setError(getAuthErrorMessage(code));
     } finally {
       setLoading(false);
     }
@@ -45,10 +52,10 @@ export default function Login() {
         >
           <div className="mb-8 lg:hidden">
             <div className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface">
-                <div className="h-4 w-4 rounded-sm bg-gradient-to-br from-accent to-accent-2" />
+              <div className="flex h-9 w-9 items-center justify-center  p-1">
+                <img src={logo} alt="Morphiic logo" className="h-24 w-auto object-contain" />
               </div>
-              <span className="text-lg font-semibold tracking-tight">MORPHIIC</span>
+             
             </div>
           </div>
 
@@ -128,6 +135,14 @@ export default function Login() {
                 </>
               )}
             </button>
+
+            <div className="flex items-center gap-3">
+              <div className="h-px flex-1 bg-border" />
+              <span className="text-[10px] uppercase tracking-wider text-text-secondary">or</span>
+              <div className="h-px flex-1 bg-border" />
+            </div>
+
+            <GoogleButton onError={setError} />
           </form>
 
           <p className="mt-6 text-center text-xs text-text-secondary">

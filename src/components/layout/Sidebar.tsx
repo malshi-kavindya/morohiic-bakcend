@@ -14,6 +14,7 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import logo from '@/assets/Morphiic Logo.png';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -53,8 +54,8 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/login');
   };
 
@@ -74,12 +75,10 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
       >
         <div className="flex h-16 items-center justify-between border-b border-border px-4">
           <div className="flex items-center gap-2 overflow-hidden">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-bg">
-              <div className="h-3.5 w-3.5 rounded-sm bg-gradient-to-br from-accent to-accent-2" />
+            <div className="flex h-24 shrink-0 items-center justify-center p-1">
+              <img src={logo} alt="Morphiic logo" className="h-full w-full object-contain" />
             </div>
-            {!collapsed && (
-              <span className="text-sm font-semibold tracking-tight">MORPHIIC</span>
-            )}
+            
           </div>
           <button
             onClick={onToggle}

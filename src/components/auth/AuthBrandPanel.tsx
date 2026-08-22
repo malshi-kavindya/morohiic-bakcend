@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { Database, ArrowDown, GitBranch, Sparkles, ShieldCheck, Cpu } from 'lucide-react';
+import { Database, GitBranch, Sparkles, ShieldCheck, Cpu } from 'lucide-react';
+import logo from '@/assets/Morphiic Logo.png';
 
 const flowSteps = [
   { label: 'DATA', icon: Database },
@@ -18,12 +19,10 @@ export function AuthBrandPanel() {
 
       <div className="relative z-10">
         <div className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-bg">
-            <div className="h-4 w-4 rounded-sm bg-gradient-to-br from-accent to-accent-2" />
+          <div className="flex h-24 w-auto items-center justify-center p-1">
+            <img src={logo} alt="Morphiic logo" className="h-full w-full object-contain" />
           </div>
-          <span className="text-lg font-semibold tracking-tight text-text-primary">
-            MORPHIIC
-          </span>
+         
         </div>
       </div>
 
