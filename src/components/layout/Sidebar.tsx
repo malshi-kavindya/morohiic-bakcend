@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -54,6 +55,19 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const handler = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+
+  const isCollapsed = collapsed && isDesktop;
+
   const handleLogout = async () => {
     await logout();
     navigate('/login');
@@ -70,16 +84,19 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
 
       <aside
         className={`fixed left-0 top-0 z-50 flex h-screen flex-col border-r border-border bg-surface transition-all duration-300 lg:static lg:z-0 ${
-          collapsed ? 'w-16' : 'w-60'
+          isCollapsed ? 'w-16' : 'w-60'
         } ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
       >
-        <div className="flex h-16 items-center justify-between border-b border-border px-4">
-          <div className="flex items-center gap-2 overflow-hidden">
-            <div className="flex h-24 shrink-0 items-center justify-center p-1">
+        <div
+          className={`flex h-16 shrink-0 items-center border-b border-border ${
+            isCollapsed ? 'justify-center px-2' : 'justify-between px-4'
+          }`}
+        >
+          {!isCollapsed && (
+            <div className="flex h-24 shrink-0 items-center justify-center overflow-hidden p-1">
               <img src={logo} alt="Morphiic logo" className="h-full w-full object-contain" />
             </div>
-            
-          </div>
+          )}
           <button
             onClick={onToggle}
             className="hidden rounded-md p-1 text-text-secondary hover:text-text-primary lg:block"
@@ -93,7 +110,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
         <nav className="flex-1 overflow-y-auto py-4 scrollbar-none">
           {sections.map((section) => (
             <div key={section.label} className="mb-6">
-              {!collapsed && (
+              {!isCollapsed && (
                 <p className="mb-2 px-4 text-[10px] font-semibold uppercase tracking-wider text-text-secondary/60">
                   {section.label}
                 </p>
@@ -130,7 +147,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
                             />
                           )}
                           <Icon className="relative z-10 h-4 w-4 shrink-0" />
-                          {!collapsed && (
+                          {!isCollapsed && (
                             <span className="relative z-10">{item.label}</span>
                           )}
                         </>
@@ -145,12 +162,12 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
 
         <div className="border-t border-border p-3">
           <div
-            className={`flex items-center gap-3 rounded-lg p-2 ${collapsed ? 'justify-center' : ''}`}
+            className={`flex items-center gap-3 rounded-lg p-2 ${isCollapsed ? 'justify-center' : ''}`}
           >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-accent-2 text-xs font-bold text-bg">
               {user?.name?.charAt(0) ?? 'U'}
             </div>
-            {!collapsed && (
+            {!isCollapsed && (
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-medium text-text-primary">
                   {user?.name}
@@ -161,7 +178,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: Side
               </div>
             )}
           </div>
-          {!collapsed && (
+          {!isCollapsed && (
             <button
               onClick={handleLogout}
               className="mt-2 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs text-text-secondary transition hover:bg-error/10 hover:text-error"

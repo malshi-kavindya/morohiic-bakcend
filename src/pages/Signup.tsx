@@ -26,7 +26,7 @@ export default function Signup() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!name || !email || !company || !password) {
+    if (!name.trim() || !email.trim() || !company.trim() || !password) {
       setError('Please fill in all fields.');
       return;
     }
@@ -35,7 +35,23 @@ export default function Signup() {
       return;
     }
     if (password.length < 8) {
-      setError('Password must be at least 8 characters.');
+      setError('Password must be at least 8 characters long.');
+      return;
+    }
+    if (!/[A-Z]/.test(password)) {
+      setError('Password must contain at least one uppercase letter.');
+      return;
+    }
+    if (!/[a-z]/.test(password)) {
+      setError('Password must contain at least one lowercase letter.');
+      return;
+    }
+    if (!/[0-9]/.test(password)) {
+      setError('Password must contain at least one number.');
+      return;
+    }
+    if (!/[^A-Za-z0-9]/.test(password)) {
+      setError('Password must contain at least one special character.');
       return;
     }
     if (!agree) {
@@ -85,14 +101,14 @@ export default function Signup() {
               label="Full Name"
               value={name}
               onChange={setName}
-              placeholder="Alex Morgan"
+              placeholder="Enter your full name"
             />
             <FormField
               icon={Mail}
               label="Work Email"
               value={email}
               onChange={setEmail}
-              placeholder="you@company.com"
+              placeholder="Enter your work email"
               type="email"
             />
             <FormField
@@ -100,22 +116,23 @@ export default function Signup() {
               label="Company"
               value={company}
               onChange={setCompany}
-              placeholder="Acme Corp"
+              placeholder="Enter your company name"
             />
             <FormField
               icon={Lock}
               label="Password"
               value={password}
               onChange={setPassword}
-              placeholder="••••••••"
+              placeholder="Create a password"
               type="password"
+              hint="At least 8 characters, with uppercase, lowercase, number & special character."
             />
             <FormField
               icon={Lock}
               label="Confirm Password"
               value={confirm}
               onChange={setConfirm}
-              placeholder="••••••••"
+              placeholder="Confirm your password"
               type="password"
             />
 
@@ -127,7 +144,25 @@ export default function Signup() {
                 className="mt-0.5 h-4 w-4 rounded border-border bg-surface accent-accent"
               />
               <span className="text-xs text-text-secondary">
-                I agree to the Terms and Privacy Policy.
+                I agree to the{' '}
+                <a
+                  href="https://morphiic.com/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-accent hover:text-accent/80"
+                >
+                  Terms of Service
+                </a>{' '}
+                and{' '}
+                <a
+                  href="https://morphiic.com/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-accent hover:text-accent/80"
+                >
+                  Privacy Policy
+                </a>
+                .
               </span>
             </label>
 
@@ -182,6 +217,7 @@ function FormField({
   onChange,
   placeholder,
   type = 'text',
+  hint,
 }: {
   icon: LucideIcon;
   label: string;
@@ -189,6 +225,7 @@ function FormField({
   onChange: (v: string) => void;
   placeholder: string;
   type?: string;
+  hint?: string;
 }) {
   return (
     <div>
@@ -205,6 +242,7 @@ function FormField({
           className="w-full rounded-lg border border-border bg-surface py-2.5 pl-10 pr-4 text-sm text-text-primary outline-none transition focus:border-accent/50 focus:ring-1 focus:ring-accent/30"
         />
       </div>
+      {hint && <p className="mt-1 text-[11px] text-text-secondary">{hint}</p>}
     </div>
   );
 }

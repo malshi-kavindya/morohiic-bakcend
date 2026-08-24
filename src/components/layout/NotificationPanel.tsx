@@ -30,7 +30,7 @@ export function NotificationPanel({ notifications, onClose, onMarkAllRead }: Not
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 8, scale: 0.98 }}
         transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-        className="absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-xl border border-border bg-surface shadow-2xl sm:w-96"
+        className="fixed inset-x-2 top-20 z-50 flex max-h-[calc(100dvh-5.5rem)] flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-none sm:w-96"
       >
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <h3 className="text-sm font-semibold text-text-primary">Notifications</h3>
@@ -43,7 +43,7 @@ export function NotificationPanel({ notifications, onClose, onMarkAllRead }: Not
           </button>
         </div>
 
-        <div className="max-h-96 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto sm:flex-none">
           {recent.length === 0 ? (
             <div className="px-4 py-8 text-center text-sm text-text-secondary">
               No notifications
@@ -68,7 +68,7 @@ export function NotificationPanel({ notifications, onClose, onMarkAllRead }: Not
                       <p className="text-xs font-medium text-text-primary">{notif.title}</p>
                       <button
                         onClick={() => deleteNotification(notif.id)}
-                        className="text-text-secondary opacity-0 transition hover:text-error group-hover:opacity-100"
+                        className="text-text-secondary opacity-100 transition hover:text-error sm:opacity-0 sm:group-hover:opacity-100"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -79,7 +79,7 @@ export function NotificationPanel({ notifications, onClose, onMarkAllRead }: Not
                   {!notif.read && (
                     <button
                       onClick={() => markRead(notif.id)}
-                      className="absolute right-8 top-3 text-text-secondary opacity-0 transition hover:text-accent group-hover:opacity-100"
+                      className="absolute right-8 top-3 text-text-secondary opacity-100 transition hover:text-accent sm:opacity-0 sm:group-hover:opacity-100"
                       title="Mark as read"
                     >
                       <CheckCheck className="h-3.5 w-3.5" />
